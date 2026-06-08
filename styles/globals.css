@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #__next {
+  height: 100%;
+}
+
+/* Design tokens and small component utilities */
+:root {
+  /* Primary / Accent */
+  --color-primary: #2563eb; /* blue-600 */
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+
+  /* Supporting colors */
+  --color-accent: #06b6d4; /* teal-400 */
+  --color-success: #16a34a; /* green-600 */
+  --color-warning: #f59e0b; /* amber-500 */
+  --color-danger: #ef4444; /* red-500 */
+
+  /* Neutrals */
+  --color-bg: #f8fafc; /* very light */
+  --card-bg: #ffffff;
+  --muted: #6b7280;
+}
+
+@layer components {
+  .container-max {
+    max-width: 72rem; /* 1152px */
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center px-3 py-1 rounded-md font-medium shadow-sm;
+  }
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: white;
+  }
+  .btn-primary:hover { filter: brightness(0.95) }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid rgba(15,23,42,0.08);
+    color: var(--color-primary);
+  }
+
+  .btn-ghost {
+    @apply border border-gray-200 text-gray-700 bg-white;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 0.75rem;
+    box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+    padding: 1rem;
+    border: 1px solid rgba(15,23,42,0.04);
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  /* small badge / pill */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(15,23,42,0.04);
+    color: #0f172a;
+  }
+
+  .score-badge { padding: 0.25rem 0.5rem; border-radius: 9999px; font-weight:700 }
+  .score-good { background: rgba(22,163,74,0.12); color: var(--color-success) }
+  .score-mid { background: rgba(245,158,11,0.12); color: var(--color-warning) }
+  .score-bad { background: rgba(239,68,68,0.12); color: var(--color-danger) }
+}
