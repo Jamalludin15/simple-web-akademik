@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 function TugasForm({ mataKuliahList, onSaved }: { mataKuliahList: any[]; onSaved: () => void }) {
   const [judul, setJudul] = useState('')
   const [deskripsi, setDeskripsi] = useState('')
-  const [dueDate, setDueDate] = useState('')
+  const [deadlineAt, setDeadlineAt] = useState('')
   const [mataKuliahId, setMataKuliahId] = useState<number | ''>('')
 
   async function handleCreate(e: React.FormEvent) {
@@ -14,7 +14,7 @@ function TugasForm({ mataKuliahList, onSaved }: { mataKuliahList: any[]; onSaved
     const res = await fetch('/api/tugas', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ judul, deskripsi, dueDate, mataKuliahId })
+      body: JSON.stringify({ judul, deskripsi, deadlineAt, mataKuliahId })
     })
     if (!res.ok) {
       const j = await res.json().catch(() => ({}))
@@ -22,7 +22,7 @@ function TugasForm({ mataKuliahList, onSaved }: { mataKuliahList: any[]; onSaved
     }
     setJudul('')
     setDeskripsi('')
-    setDueDate('')
+    setDeadlineAt('')
     setMataKuliahId('')
     onSaved()
   }
@@ -32,7 +32,7 @@ function TugasForm({ mataKuliahList, onSaved }: { mataKuliahList: any[]; onSaved
       <h3 className="font-semibold">Buat Tugas</h3>
       <input value={judul} onChange={(e) => setJudul(e.target.value)} placeholder="Judul" className="w-full p-2 border rounded" />
       <textarea value={deskripsi} onChange={(e) => setDeskripsi(e.target.value)} placeholder="Deskripsi" className="w-full p-2 border rounded" />
-      <input value={dueDate} onChange={(e) => setDueDate(e.target.value)} type="datetime-local" className="w-full p-2 border rounded" />
+      <input value={deadlineAt} onChange={(e) => setDeadlineAt(e.target.value)} type="datetime-local" className="w-full p-2 border rounded" />
       <select value={mataKuliahId as any} onChange={(e) => setMataKuliahId(Number(e.target.value) || '')} className="w-full p-2 border rounded">
         <option value="">Pilih Mata Kuliah</option>
         {mataKuliahList.map((m) => (
@@ -87,7 +87,7 @@ export default function DosenDashboard() {
                   <div className="font-medium">{t.judul}</div>
                   <div className="text-sm text-gray-600">{t.deskripsi}</div>
                   <div className="text-sm text-gray-500">Mata Kuliah: {t.mataKuliah?.nama}</div>
-                  <div className="text-sm text-gray-500">Due: {new Date(t.dueDate).toLocaleString()}</div>
+                  <div className="text-sm text-gray-500">Deadline: {t.deadlineAt ? new Date(t.deadlineAt).toLocaleString() : '—'}</div>
                 </div>
                 <div className="flex gap-2">
                   <a href={t.fileUrl || '#'} target="_blank" rel="noreferrer" className="px-2 py-1 bg-gray-200 rounded">File</a>

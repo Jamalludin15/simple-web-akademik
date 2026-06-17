@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 
-function FileUpload({ tugasId, onUploaded }: { tugasId: number; onUploaded?: () => void }) {
+function FileUpload({ tugas, onUploaded }: { tugas: any; onUploaded?: () => void }) {
   const { data: session } = useSession()
   const [file, setFile] = useState<File | null>(null)
   const [status, setStatus] = useState('')
@@ -11,6 +11,13 @@ function FileUpload({ tugasId, onUploaded }: { tugasId: number; onUploaded?: () 
   async function handleUpload(e: React.FormEvent) {
     e.preventDefault()
     if (!file) return alert('Pilih file terlebih dahulu')
+    // client-side deadline check
+    if (tugas && tugas.deadlineAt) {
+      const dl = new Date(tugas.deadlineAt)
+      if (new Date() > dl) {
+        return alert('Batas waktu pengumpulan tugas telah berakhir.')
+      }
+    }
     setStatus('Requesting upload URL...')
 
     // get current user id
@@ -18,25 +25,36 @@ function FileUpload({ tugasId, onUploaded }: { tugasId: number; onUploaded?: () 
     const me = await meRes.json()
     if (!me?.id) return alert('Unable to determine user')
 
-    const key = `submissions/${me.id}/tugas_${tugasId}/${encodeURIComponent(file.name)}`
+    const key = `submissions/${me.id}/tugas_${tugas.id}/${encodeURIComponent(file.name)}`
 
     const uploadRes = await fetch('/api/s3/upload', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key, contentType: file.type || 'application/pdf' })
+      body: JSON.stringify({ key, contentType: file.type || 'application/pdf', tugasId: tugas.id })
     })
     const uploadData = await uploadRes.json()
     if (!uploadData?.url) return alert('Failed to get upload URL')
 
     setStatus('Uploading file to S3...')
-    const putRes = await fetch(uploadData.url, { method: 'PUT', body: file, headers: { 'Content-Type': file.type || 'application/pdf' } })
-    if (!putRes.ok) return alert('Upload failed')
+    try {
+      console.log('Presigned URL:', uploadData.url)
+      const putRes = await fetch(uploadData.url, { method: 'PUT', body: file, headers: { 'Content-Type': file.type || 'application/pdf' } })
+      if (!putRes.ok) {
+        console.error('S3 PUT returned not ok', putRes.status, await putRes.text().catch(() => ''))
+        return alert('Upload failed: server returned ' + putRes.status)
+      }
+    } catch (err) {
+      console.error('Upload to S3 failed:', err)
+      alert('Gagal meng-upload ke S3. Periksa console untuk rincian (biasanya CORS atau koneksi).')
+      setStatus('')
+      return
+    }
 
     setStatus('Saving submission record...')
     const saveRes = await fetch('/api/pengumpulan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tugasId, fileKey: key })
+      body: JSON.stringify({ tugasId: tugas.id, fileKey: key })
     })
     const saveData = await saveRes.json()
     if (saveData?.error) return alert('Save failed: ' + saveData.error)
@@ -119,7 +137,7 @@ export default function MahasiswaDashboard() {
                 <p className="text-sm muted mt-1">{t.deskripsi}</p>
                 <div className="mt-3 text-sm muted flex flex-wrap gap-4">
                   <div>Mata Kuliah: <span className="font-medium text-gray-700">{t.mataKuliah?.nama}</span></div>
-                  <div>Due: <span className="font-medium text-gray-700">{t.dueDate ? new Date(t.dueDate).toLocaleString() : '—'}</span></div>
+                  <div>Deadline: <span className="font-medium text-gray-700">{t.deadlineAt ? new Date(t.deadlineAt).toLocaleString() : '—'}</span></div>
                 </div>
 
                 {/* Submissions moved here: horizontal, wrapping */}
@@ -156,7 +174,7 @@ export default function MahasiswaDashboard() {
 
               <aside className="md:col-span-1">
                 <div className="mb-3">
-                  <FileUpload tugasId={t.id} onUploaded={loadSubmissions} />
+                  <FileUpload tugas={t} onUploaded={loadSubmissions} />
                 </div>
               </aside>
             </div>

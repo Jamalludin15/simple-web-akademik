@@ -20,7 +20,9 @@ model User {
   password   String?
   role       Role     @default(MAHASISWA)
   createdAt  DateTime @default(now())
-  mataKuliah MataKuliah[] @relation("CreatorMataKuliah")
+  mataKuliahCreated MataKuliah[] @relation("CreatorMataKuliah")
+  mataKuliahMengampu MataKuliah[] @relation("DosenMataKuliah")
+  enrollments Enrollment[]
   tugas      Tugas[]  @relation("CreatorTugas")
   pengumpulan PengumpulanTugas[] @relation("StudentPengumpulan")
   nilai      Nilai[]
@@ -33,6 +35,9 @@ model MataKuliah {
   deskripsi   String?
   createdById Int?
   createdBy   User?    @relation("CreatorMataKuliah", fields: [createdById], references: [id])
+  dosenId     Int?
+  dosen       User?    @relation("DosenMataKuliah", fields: [dosenId], references: [id])
+  peserta     Enrollment[]
   tugas       Tugas[]
   createdAt   DateTime @default(now())
 }
@@ -41,7 +46,7 @@ model Tugas {
   id            Int      @id @default(autoincrement())
   judul         String
   deskripsi     String?
-  dueDate       DateTime
+  deadlineAt    DateTime
   mataKuliahId  Int
   mataKuliah    MataKuliah @relation(fields: [mataKuliahId], references: [id])
   fileUrl       String?
@@ -60,6 +65,17 @@ model PengumpulanTugas {
   fileUrl      String
   submittedAt  DateTime @default(now())
   nilai        Nilai?
+}
+
+model Enrollment {
+  id            Int         @id @default(autoincrement())
+  mataKuliahId  Int
+  mataKuliah    MataKuliah  @relation(fields: [mataKuliahId], references: [id])
+  mahasiswaId   Int
+  mahasiswa     User        @relation(fields: [mahasiswaId], references: [id])
+  createdAt     DateTime    @default(now())
+
+  @@unique([mataKuliahId, mahasiswaId])
 }
 
 model Nilai {

@@ -25,7 +25,7 @@ export async function GET(req: Request) {
     const totalSubmissions = subs.length
     let onTime = 0
     subs.forEach((s) => {
-      if (s.submittedAt && s.tugas && s.submittedAt <= s.tugas.dueDate) onTime++
+      if (s.submittedAt && s.tugas && s.tugas.deadlineAt && s.submittedAt <= s.tugas.deadlineAt) onTime++
     })
     const onTimeRate = totalSubmissions === 0 ? 0 : (onTime / totalSubmissions)
 

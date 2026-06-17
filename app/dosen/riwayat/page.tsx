@@ -9,6 +9,7 @@ type Pengumpulan = {
   submittedAt?: string | null
   student?: { id: string; name?: string | null; email?: string | null }
   nilai?: { id: number; score: number; feedback?: string | null } | null
+  tugas?: { id: number; judul?: string | null; mataKuliah?: { id: number; nama?: string | null } }
 }
 
 export default function DosenRiwayatPage() {
@@ -107,16 +108,18 @@ export default function DosenRiwayatPage() {
     <div className="max-w-5xl mx-auto p-6">
       <h1 className="text-2xl font-bold mb-4">Riwayat Pengumpulan</h1>
 
-      <div className="mb-4">
+      <div className="mb-4 flex items-center gap-3">
         <button className="px-3 py-1 bg-blue-600 text-white rounded" onClick={() => load()}>
           Refresh
         </button>
+        <a href="/dosen/dashboard" className="px-3 py-1 bg-gray-200 rounded">Back to Dashboard</a>
       </div>
 
       <div className="bg-white rounded shadow overflow-x-auto">
         <table className="w-full text-left">
           <thead className="bg-gray-100">
             <tr>
+              <th className="p-3">Mata Kuliah</th>
               <th className="p-3">Mahasiswa</th>
               <th className="p-3">File</th>
               <th className="p-3">Waktu</th>
@@ -132,6 +135,7 @@ export default function DosenRiwayatPage() {
             ) : (
               items.map((it) => (
                 <tr key={it.id} className="border-t">
+                  <td className="p-3 align-top">{(it.tugas && it.tugas.mataKuliah) ? it.tugas.mataKuliah.nama : '—'}</td>
                   <td className="p-3 align-top">{it.student?.name ?? it.student?.email ?? '—'}</td>
                   <td className="p-3 align-top">{it.originalName ?? getFilenameFromKey(it.fileUrl)}</td>
                   <td className="p-3 align-top">{it.submittedAt ? new Date(it.submittedAt).toLocaleString() : '—'}</td>
